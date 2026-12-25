@@ -150,6 +150,14 @@ export class TmsClient {
     return this.request("GET", `/v1/pincodes/${encodeURIComponent(pincode)}`);
   }
 
+  async createSandboxNdr(payload: {
+    reason_code: string;
+    language?: string;
+    customer_name?: string;
+  }) {
+    return this.request("POST", "/v1/sandbox/ndr", payload);
+  }
+
   async reattempt(
     awb: string,
     payload: { date: string; slot: string; note?: string },
