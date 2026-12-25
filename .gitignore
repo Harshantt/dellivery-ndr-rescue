@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+dist/
+
+# Env and secrets — never commit keys
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Logs and OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Test and coverage
+coverage/
+.vercel
+
+# Local databases and conversation store
+*.db
+*.db-journal
+prisma/*.db
+data/store.json
+
+
+# IDE
+.idea/
+.vscode/
+*.swp
