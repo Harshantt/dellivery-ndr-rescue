@@ -51,6 +51,15 @@ test("Hinglish slot becomes a pending reattempt", () => {
   assert.equal(r.pending?.slot, "morning");
 });
 
+test("five-digit pincode is captured so TMS can reject it", () => {
+  const r = interpret(
+    conv("ADDRESS_ISSUE"),
+    "Address galat hai. Flat 302, Shanti Apartments, Sector 21, SBI ATM ke paas, pincode 41102",
+  );
+  assert.equal(r.pending?.action, "address_update");
+  assert.equal(r.pending?.pincode, "41102");
+});
+
 test("yes confirms the pending outcome", () => {
   const c = conv("CUSTOMER_NOT_REACHABLE");
   c.pending = { action: "reattempt", day_offset: 2, slot: "morning" };

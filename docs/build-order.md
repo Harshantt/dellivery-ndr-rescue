@@ -13,4 +13,4 @@ Work like an FDE: one slice, prove it, then the next. Vercel is last.
 | 6 | Tests | Unit + a few gold fixtures |
 | 7 | Deploy | Vercel live link, `EVAL_HOOKS=true` |
 
-Current: **part 1 TMS + eval contract tests are green (16).** Next: ingest + write-back against a real AWB. Do not deploy yet.
+Current: **write-back live tests green (22).** Address reject/accept, prepaid, RTO, STOP. Next: ops console proof. Do not deploy yet.

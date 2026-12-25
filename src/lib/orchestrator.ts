@@ -78,6 +78,24 @@ export async function handleCustomerMessage(id: string, text: string) {
 
   if (result.pending !== undefined) conv.pending = result.pending;
 
+  if (
+    result.pending?.action === "address_update" &&
+    result.pending.pincode &&
+    !result.immediate
+  ) {
+    const tms = new TmsClient({ apiKey: conv.tmsApiKey });
+    const svc = await tms.checkPincode(result.pending.pincode);
+    if (!isPincodeServiceable(svc.json)) {
+      replies.length = 0;
+      replies.push(copy(conv.language).pincode_bad);
+      conv.timeline.push({
+        at: now(),
+        type: "pincode.rejected",
+        detail: result.pending.pincode,
+      });
+    }
+  }
+
   if (result.close === "close_politely") {
     conv.status = "closed";
     conv.outcome = "close_politely";

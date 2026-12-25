@@ -8,8 +8,8 @@ import { parseDayOffset, parseSlot } from "./slots";
 import type { AgentAction, Conversation, Language, PendingOutcome } from "./types";
 import { copy, detectLanguage, isYes } from "./language";
 
-function extractPincode(text: string): string | undefined {
-  const m = text.match(/\b(\d{6})\b/);
+export function extractPincode(text: string): string | undefined {
+  const m = text.match(/\b(\d{5,6})\b/);
   return m?.[1];
 }
 
