@@ -38,6 +38,10 @@ function persist() {
   }
 }
 
+export function resetStore() {
+  MEM.__ndrStore = empty();
+}
+
 export const store = {
   get(id: string) {
     return load().conversations[id];

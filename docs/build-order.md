@@ -13,4 +13,4 @@ Work like an FDE: one slice, prove it, then the next. Vercel is last.
 | 6 | Tests | Unit + a few gold fixtures |
 | 7 | Deploy | Vercel live link, `EVAL_HOOKS=true` |
 
-Current: **write-back live tests green (22).** Address reject/accept, prepaid, RTO, STOP. Next: ops console proof. Do not deploy yet.
+Current: **ops console proof green (25).** List/filters/metrics, takeover, one reminder. Next: Hindi/Tamil gold chats, then Vercel. Do not deploy yet.
