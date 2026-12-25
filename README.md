@@ -4,6 +4,8 @@ WhatsApp-style AI agent that contacts customers after a failed COD delivery, col
 
 This is a 5-day Forward Deployed Engineer pilot for Dellivery (India AI Open Round 2).
 
+Docs: [discovery](docs/discovery.md) · [PRD](docs/prd.md) · [architecture](docs/architecture.md) · [build order](docs/build-order.md)
+
 ## Live link
 
 _Not deployed yet. When the product path works, deploy this GitHub repo to Vercel, set `EVAL_HOOKS=true` and `TMS_API_KEY`, keep the URL up until 31 Jan._

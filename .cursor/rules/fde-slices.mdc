@@ -1,0 +1,14 @@
+---
+description: Build Dellivery NDR Rescue in FDE slices. Vercel last.
+alwaysApply: true
+---
+
+# FDE slices
+
+Follow `docs/build-order.md`. Finish the current slice before the next.
+
+- Do not deploy to Vercel until eval hooks, TMS write-back, and the ops console work locally.
+- Never commit `.env.local` or TMS keys.
+- Reuse the same `Idempotency-Key` for one intent. Confirm writes on GET shipment when the POST body is lost.
+- Mask PII before LLM prompts and logs. Never promise refunds or discounts. STOP opts out.
+- Eval routes must stay exact: POST `/api/eval/conversations` and POST `/api/eval/conversations/{id}/messages`.
