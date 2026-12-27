@@ -14,8 +14,9 @@ function empty(): StoreData {
 }
 
 function filePath() {
-  if (process.env.STORE_PATH) return process.env.STORE_PATH;
+  // Serverless disks are read-only except /tmp. Ignore a local STORE_PATH on Vercel.
   if (process.env.VERCEL) return join("/tmp", "ndr-store.json");
+  if (process.env.STORE_PATH) return process.env.STORE_PATH;
   return join(process.cwd(), "data", "store.json");
 }
 

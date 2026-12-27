@@ -31,6 +31,7 @@ export default function OpsPage() {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  const [pollMsg, setPollMsg] = useState("");
 
   async function load() {
     const p = new URLSearchParams();
@@ -47,6 +48,18 @@ export default function OpsPage() {
     const t = setInterval(load, 4000);
     return () => clearInterval(t);
   }, [q, status]);
+
+  async function pollNdrs() {
+    setPollMsg("Loading open NDRs…");
+    const res = await fetch("/api/ingest/poll", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) {
+      setPollMsg(data.error ?? "Poll failed");
+      return;
+    }
+    setPollMsg(`Opened ${data.started} chats from ${data.scanned} NDRs`);
+    load();
+  }
 
   return (
     <div className="shell">
@@ -83,6 +96,10 @@ export default function OpsPage() {
           </div>
         )}
         <div className="filters">
+          <button className="primary" type="button" onClick={pollNdrs}>
+            Load open NDRs
+          </button>
+          {pollMsg && <span style={{ color: "var(--muted)" }}>{pollMsg}</span>}
           <input placeholder="Search AWB, brand, name" value={q} onChange={(e) => setQ(e.target.value)} />
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
