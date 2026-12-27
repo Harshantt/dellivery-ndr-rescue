@@ -8,7 +8,11 @@ Docs: [discovery](docs/discovery.md) · [PRD](docs/prd.md) · [architecture](doc
 
 ## Live link
 
-_Not deployed on the submission Vercel account yet. Deploy this GitHub repo, set `EVAL_HOOKS=true` and `TMS_API_KEY`, keep the URL up until 31 Jan._
+https://dellivery-ndr-rescue-henna-six.vercel.app
+
+Ops console: https://dellivery-ndr-rescue-henna-six.vercel.app/ops
+
+Keep this URL up until 31 Jan. Production has `EVAL_HOOKS=true` and the TMS sandbox key.
 
 ## Bonus
 
@@ -42,11 +46,11 @@ npm test
 npm run dev
 ```
 
-Ops console: http://localhost:3000/ops
+Local ops console: http://localhost:3000/ops
 
 Customer chat for a conversation id: http://localhost:3000/c/{id}
 
-Deploy to Vercel only after eval hooks, TMS write-back, and the console work locally.
+On the live ops console, click **Load open NDRs** to pull the TMS queue.
 
 Create a TMS sandbox key with `POST /v1/sandbox/tenants`. Put it in `TMS_API_KEY`. Do not commit the key.
 

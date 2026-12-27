@@ -13,4 +13,4 @@ Work like an FDE: one slice, prove it, then the next. Vercel is last.
 | 6 | Tests | Unit + a few gold fixtures |
 | 7 | Deploy | Vercel live link, `EVAL_HOOKS=true` |
 
-Current: **bonus in code.** G1 gold harness, G2 brand config, TMS pincode reuse, Hindi/Tamil, voice chat, ₹ per rescue. Deploy on the submission Vercel account next.
+Current: **live.** https://dellivery-ndr-rescue-henna-six.vercel.app — eval hooks, TMS write-back, ops console, and bonus path are on the submission Vercel account.
