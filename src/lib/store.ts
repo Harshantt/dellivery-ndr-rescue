@@ -13,7 +13,56 @@ function empty(): StoreData {
 }
 
 function filePath() {
-  return process.env.STORE_PATH || join(process.cwd(), "data", "store.json");
+  if (process.env.STORE_PATH) return process.env.STORE_PATH;
+  if (process.env.VERCEL) return join("/tmp", "ndr-store.json");
+  return join(process.cwd(), "data", "store.json");
+}
+
+function redisUrl() {
+  return process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+}
+
+function redisToken() {
+  return process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+}
+
+const REDIS_KEY = "ndr:store";
+
+export async function hydrateStore() {
+  const url = redisUrl();
+  const token = redisToken();
+  if (!url || !token) return;
+  try {
+    const res = await fetch(`${url}/get/${REDIS_KEY}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    const body = (await res.json()) as { result?: string | null };
+    if (body.result) {
+      MEM.__ndrStore = JSON.parse(body.result) as StoreData;
+    }
+  } catch {
+    /* keep memory/file */
+  }
+}
+
+export async function flushStore() {
+  persist();
+  const url = redisUrl();
+  const token = redisToken();
+  if (!url || !token) return;
+  try {
+    await fetch(`${url}/set/${REDIS_KEY}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(JSON.stringify(load())),
+    });
+  } catch {
+    /* best effort */
+  }
 }
 
 function load(): StoreData {

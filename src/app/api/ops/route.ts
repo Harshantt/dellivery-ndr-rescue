@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { store } from "@/lib/store";
+import { withStore } from "@/lib/with-store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  return withStore(() => {
   const url = new URL(req.url);
   const list = store.list({
     status: url.searchParams.get("status") ?? undefined,
@@ -23,5 +25,6 @@ export async function GET(req: Request) {
       customer: c.ndr.customer.name,
     })),
     metrics: store.metrics(),
+  });
   });
 }

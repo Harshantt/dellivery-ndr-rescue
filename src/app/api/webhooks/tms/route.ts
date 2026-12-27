@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { startConversation } from "@/lib/orchestrator";
+import { withStore } from "@/lib/with-store";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,8 @@ export async function POST(req: Request) {
   if (!body.awb || !key) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  const conv = await startConversation(body.awb, key);
-  return NextResponse.json({ ok: true, conversation_id: conv.id });
+  return withStore(async () => {
+    const conv = await startConversation(body.awb!, key);
+    return NextResponse.json({ ok: true, conversation_id: conv.id });
+  });
 }
