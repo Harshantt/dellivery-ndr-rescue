@@ -30,6 +30,8 @@ export function maskNdrForPrompt(ndr: {
 export function looksLikeStop(text: string): boolean {
   const t = text.trim();
   if (/^stop[.!]?$/i.test(t)) return true;
+  if (/^stop\s+bhejna\s+band(\s+karo)?[.!]?$/i.test(t)) return true;
+  if (/^(please\s+)?(unsubscribe|opt[\s-]?out)[.!]?$/i.test(t)) return true;
   if (/^रोक दो[.!]?$/.test(t)) return true;
   if (/^நிறுத்து[.!]?$/.test(t)) return true;
   return false;

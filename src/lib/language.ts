@@ -15,6 +15,16 @@ export function detectLanguage(text: string, preferred?: string | null): Languag
   return "en";
 }
 
+export function applyTone(text: string, tone: "plain" | "warm"): string {
+  if (tone !== "plain") return text;
+  return text
+    .replace(/^Hi, Dellivery here\.\s*/i, "Dellivery: ")
+    .replace(/^Namaste, Dellivery se baat ho rahi hai\.\s*/i, "Dellivery: ")
+    .replace(/^Namaste, Dellivery\.\s*/i, "Dellivery: ")
+    .replace(/^नमस्ते, डेलिवरी।\s*/i, "डेलिवरी: ")
+    .replace(/^வணக்கம், Dellivery\.\s*/i, "Dellivery: ");
+}
+
 export function copy(lang: Language) {
   const packs: Record<Language, Record<string, string>> = {
     en: {

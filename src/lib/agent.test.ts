@@ -60,6 +60,24 @@ test("five-digit pincode is captured so TMS can reject it", () => {
   assert.equal(r.pending?.pincode, "41102");
 });
 
+test("address reuses the TMS pincode when the customer omits it", () => {
+  const r = interpret(
+    conv("ADDRESS_ISSUE"),
+    "The address is wrong. It is Flat 302, Shanti Apartments, Sector 21, near SBI ATM",
+  );
+  assert.equal(r.pending?.action, "address_update");
+  assert.equal(r.pending?.pincode, "400001");
+});
+
+test("Hindi address extracts landmark before के पास", () => {
+  const c = conv("ADDRESS_ISSUE");
+  c.ndr.customer.preferred_language = "hi";
+  const r = interpret(c, "पता गलत है। B-17, Green Park Extension, SBI ATM के पास, पिनकोड 800012");
+  assert.equal(r.pending?.line1, "B-17, Green Park Extension");
+  assert.equal(r.pending?.landmark, "SBI ATM");
+  assert.equal(r.pending?.pincode, "800012");
+});
+
 test("yes confirms the pending outcome", () => {
   const c = conv("CUSTOMER_NOT_REACHABLE");
   c.pending = { action: "reattempt", day_offset: 2, slot: "morning" };

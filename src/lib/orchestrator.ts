@@ -33,7 +33,7 @@ export async function startConversation(awb: string, tmsApiKey: string) {
   }
   const language = detectLanguage("", ndr.customer?.preferred_language);
   const id = randomUUID();
-  const open = openingMessage(language, String(ndr.reason_code));
+  const open = openingMessage(language, String(ndr.reason_code), ndr.brand);
   const conv: Conversation = {
     id,
     awb,

@@ -21,6 +21,9 @@ type Metrics = {
   rescued: number;
   rescuedPct: number;
   medianMinutesToResolve: number | null;
+  costInr: number;
+  costPerRescueInr: number | null;
+  financeBarInr: number;
 };
 
 export default function OpsPage() {
@@ -68,6 +71,14 @@ export default function OpsPage() {
             </div>
             <div className="stat">
               <b>{metrics.medianMinutesToResolve ?? "—"}</b>Median minutes
+            </div>
+            <div className="stat">
+              <b>
+                {metrics.costPerRescueInr === null
+                  ? "—"
+                  : `₹${metrics.costPerRescueInr}`}
+              </b>
+              Cost / rescue (bar ₹{metrics.financeBarInr})
             </div>
           </div>
         )}

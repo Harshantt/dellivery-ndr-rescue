@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
+import { conversationCostInr, costPerRescueInr, FINANCE_BAR_INR } from "./cost";
 import type { Conversation, Metrics } from "./types";
 
 const MEM = globalThis as unknown as { __ndrStore?: StoreData };
@@ -136,12 +137,19 @@ export const store = {
         : times.length % 2
           ? times[(times.length - 1) / 2]
           : (times[times.length / 2 - 1] + times[times.length / 2]) / 2;
+    const costInr = rows.reduce(
+      (sum, c) => sum + conversationCostInr(c.messages.filter((m) => m.role === "agent").length),
+      0,
+    );
     return {
       contacted,
       resolved,
       rescued,
       rescuedPct: contacted ? Math.round((rescued / contacted) * 1000) / 10 : 0,
       medianMinutesToResolve: median === null ? null : Math.round(median * 10) / 10,
+      costInr,
+      costPerRescueInr: costPerRescueInr(costInr, rescued),
+      financeBarInr: FINANCE_BAR_INR,
     };
   },
 };

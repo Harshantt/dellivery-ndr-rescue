@@ -106,4 +106,7 @@ export type Metrics = {
   rescued: number;
   rescuedPct: number;
   medianMinutesToResolve: number | null;
+  costInr: number;
+  costPerRescueInr: number | null;
+  financeBarInr: number;
 };

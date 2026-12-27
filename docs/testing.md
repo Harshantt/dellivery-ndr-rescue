@@ -10,7 +10,7 @@ Every slice: write a failing test for the rule, implement, run `npm test`, then 
 | TMS against sandbox | short script or eval start | After TMS client works |
 | Eval HTTP | `POST /api/eval/conversations` then `.../messages` | After orchestrator exists |
 | Gold chats | a few of the 300 samples | After the agent |
-| Full 300 (G1) | later harness | After live path |
+| Full 300 (G1) | `npm run eval:gold` | After live path |
 | CI | `.github/workflows/test.yml` | Every push |
 | Live smoke | open `/ops`, finish one chat, check TMS | After deploy only |
 

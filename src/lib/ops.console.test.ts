@@ -79,6 +79,9 @@ test("ops list filters and metrics", () => {
   assert.equal(m.rescued, 1);
   assert.equal(m.rescuedPct, 50);
   assert.equal(m.medianMinutesToResolve, 30);
+  assert.equal(m.costInr, 0);
+  assert.equal(m.costPerRescueInr, 0);
+  assert.equal(m.financeBarInr, 10);
 });
 
 test("one reminder then hand to ops when customer never replies", () => {
