@@ -22,7 +22,7 @@ Eval tests skip the UI and call `/api/eval/...` on the **same** orchestrator. Th
 | 3. Customer channel | `/c/{id}` WhatsApp-style thread. Languages: en, hi, hinglish, ta. | Orchestrator |
 | 4. Agent | Detect language. Collect slot / address / prepaid / RTO. Confirm. Safety layer before any model. | Masked prompt only |
 | 5. Write-back | `reattempt`, `address`, `payment-mode`, `rto`, `opt-out`. Reuse key. Treat 409 as success. If POST body lost, GET shipment timeline. | TMS |
-| 6. Ops console | `/ops` live list, filters, transcript, takeover, metrics, per-AWB timeline. | Same store |
+| 6. Ops console | `/ops` live list, filters, transcript, takeover, metrics, per-AWB timeline, **Load open NDRs**. | Same store |
 
 ## TMS (sandbox)
 
@@ -50,14 +50,14 @@ Idempotency: header `Idempotency-Key` = `awb:kind:fingerprint`. Never mint a new
 | Path | Role |
 |---|---|
 | `src/lib/tms.ts` | Client: bucket, backoff, parse page, pincode, writes |
-| `src/lib/store.ts` | Conversations + timeline (file/memory; swap DB before Vercel if needed) |
+| `src/lib/store.ts` | Conversations + timeline. Local file store; on Vercel `/tmp` plus optional KV/Upstash. |
 | `src/lib/agent.ts` | Interpret customer text |
 | `src/lib/orchestrator.ts` | Start chat, apply outcome, takeover |
 | `src/app/api/eval/...` | Contest test hooks |
 | `src/app/api/ingest/poll` | Poll open NDRs |
 | `src/app/api/webhooks/tms` | `ndr.created` |
 | `src/app/ops` | Desk UI |
-| `src/app/c/[id]` | Customer UI |
+| `src/app/c/[id]` | Customer UI, including browser voice |
 
 ## Safety
 
@@ -67,7 +67,8 @@ Idempotency: header `Idempotency-Key` = `awb:kind:fingerprint`. Never mint a new
 
 ## Deploy (last)
 
-Vercel hosts the Next.js app. Env: `EVAL_HOOKS=true`, `TMS_API_KEY`, `TMS_BASE_URL`. Do not deploy until the eval path works locally. Serverless file store will not persist across instances — use a database (e.g. Postgres/Neon) at deploy time.
+Live: https://dellivery-ndr-rescue-henna-six.vercel.app  
+Vercel hosts the Next.js app. Env: `EVAL_HOOKS=true`, `TMS_API_KEY`, `TMS_BASE_URL`. On Vercel the store writes `/tmp/ndr-store.json`. Optional `KV_REST_API_URL` / `KV_REST_API_TOKEN` keep chats across instances.
 
 ## Why this shape (walkthrough)
 
