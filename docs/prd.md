@@ -63,9 +63,9 @@ Reach every open NDR on chat, in the customer’s language, collect one structur
 
 ## Good-to-have / bonus (after live path)
 
-- G1: eval harness on 300 gold conversations + ₹ per rescue
-- G2: per-brand tone / allowed actions
-- Bonus: pincode already on TMS; Hindi/Tamil script; voice if time
+- G1: eval harness on 300 gold conversations + ₹ per rescue (`npm run eval:gold`, ops console cost/rescue)
+- G2: per-brand tone / allowed actions (`src/lib/brand-config.ts`)
+- Bonus: pincode already on TMS; Hindi/Tamil script; browser voice on `/c/{id}`
 
 ## Constraints
 

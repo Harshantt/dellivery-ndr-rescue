@@ -8,7 +8,15 @@ Docs: [discovery](docs/discovery.md) · [PRD](docs/prd.md) · [architecture](doc
 
 ## Live link
 
-_Not deployed yet. When the product path works, deploy this GitHub repo to Vercel, set `EVAL_HOOKS=true` and `TMS_API_KEY`, keep the URL up until 31 Jan._
+_Not deployed on the submission Vercel account yet. Deploy this GitHub repo, set `EVAL_HOOKS=true` and `TMS_API_KEY`, keep the URL up until 31 Jan._
+
+## Bonus
+
+- G1: `npm run eval:gold` replays the 300 gold chats and reports ₹ per rescue (finance bar ₹10).
+- G2: per-brand tone and allowed actions in `src/lib/brand-config.ts`.
+- Address write reuses the TMS pincode when the customer does not send a new one.
+- Hindi and Tamil script replies.
+- Customer chat can speak agent lines and accept a voice reply in the browser.
 
 ## What this product does
 

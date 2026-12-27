@@ -12,6 +12,7 @@ test("masks phone and pincode", () => {
 
 test("STOP is opt-out", () => {
   assert.equal(looksLikeStop("STOP"), true);
+  assert.equal(looksLikeStop("stop bhejna band karo"), true);
   assert.equal(looksLikeStop("stop wasting my time"), false);
 });
 

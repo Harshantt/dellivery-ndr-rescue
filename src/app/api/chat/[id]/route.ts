@@ -18,6 +18,7 @@ export async function GET(
       status: conv.status,
       messages: conv.messages,
       brand: conv.ndr.brand,
+      language: conv.language,
     });
   });
 }
