@@ -1,0 +1,391 @@
+DELLIVERY NDR RESCUE
+Build log from scratch to submission + AI walkthrough notes
+India AI Open, Round 2, Forward Deployed Engineer
+Date: 27 Dec 2026
+
+Submitted links (locked):
+GitHub: https://github.com/Harshantt/dellivery-ndr-rescue
+Live:   https://dellivery-ndr-rescue-henna-six.vercel.app
+Ops:    https://dellivery-ndr-rescue-henna-six.vercel.app/ops
+
+Keep the live link up until 31 Jan.
+
+Scoring reminder
+- Project / build is one half.
+- AI walkthrough is the other half (about 15-20 minutes, one attempt).
+- Walkthrough asks: how the code is structured, what broke and how you fixed it, and where AI helped.
+- They also score problem understanding, whether the live app works, AI judgment, and whether you can explain your choices.
+
+
+============================================================
+1. THE PROBLEM (say this first in the walkthrough)
+============================================================
+
+Dellivery delivers cash-on-delivery orders for D2C brands.
+About 18% of COD shipments fail on the first attempt. That failed attempt is an NDR.
+
+Today a 40-person Gurugram desk calls customers from a spreadsheet.
+They reach about 35% of customers, often after the courier has already marked return.
+Each RTO costs the brand about Rs 150-200.
+
+What the client asked for:
+- Reach every NDR customer on chat, in their language, within 30 minutes.
+- Fix what can be fixed: new slot, corrected address, prepaid instead of cash, or confirmed return.
+- Write the outcome into the TMS so the courier app shows it.
+- Let the desk see every chat and take over.
+
+Hard constraints from the kickoff:
+- TMS sandbox is slow, returns random 500s, rate limit 30 requests/minute.
+- Never double-book a reattempt. Use Idempotency-Key. 409 means already applied.
+- If a write succeeds but the response body is lost, confirm on GET shipment timeline.
+- No phones or addresses in third-party AI logs.
+- STOP means opt out and never message again.
+- Never promise refunds, discounts, or free delivery.
+- Reattempts: today to +3 days IST, no Sunday, slots morning/afternoon/evening.
+- Address needs house/flat, landmark, and a pincode TMS can serve.
+- One reminder if no reply, then hand to ops.
+- Abuse: close politely, no TMS write.
+
+
+============================================================
+2. WHAT WE BUILT
+============================================================
+
+A Next.js 15 app. WhatsApp-style web chat, not real WhatsApp (allowed by the brief).
+
+Flow:
+TMS NDR -> poll + webhook -> one conversation per AWB -> customer chat
+-> agent collects a structured outcome -> confirm -> TMS write-back
+-> ops console sees the same store and timeline.
+
+Eval testers skip the UI and call:
+POST /api/eval/conversations
+POST /api/eval/conversations/{id}/messages
+These use the same orchestrator as the UI. Replies return only after write-back.
+
+Languages: English, Hindi script, Hinglish, Tamil script.
+
+Outcomes:
+- reattempt
+- address_update
+- prepaid
+- rto
+- opt_out (STOP)
+- close_politely (abuse)
+- redirect (off-topic)
+- no_promise (discount/refund ask)
+- no_reply (one reminder, then ops)
+
+Mandatory requirements covered:
+M1 Discovery note: docs/discovery.md
+M2 TMS client: retries, 30/min, pagination, idempotent writes
+M3 Agent: reason-specific, multilingual, confirm, reminder, abuse/refusal
+M4 Write-back + per-shipment timeline
+M5 Ops console: filters, conversation, takeover, metrics
+M6 PII masked, no refunds/discounts, STOP opts out
+
+Bonus covered:
+G1 300 gold conversations harness + rupees per rescue
+G2 per-brand tone / allowed actions
+Pincode already on TMS reused if customer omits it
+Hindi and Tamil script
+Browser voice on customer chat (speak + listen)
+
+The agent is deterministic rules, not a live LLM call on every message.
+That was a judgment call: legal said no PII in third-party AI logs, and Ritu wanted cost under Rs 10 per rescue.
+Rules can run the 300 gold chats at Rs 0 LLM cost, under the Rs 10 bar.
+
+
+============================================================
+3. HOW THE BUILD WAS DONE (START TO END)
+============================================================
+
+Day 1, 25 Dec: plan first, then slices. Do not deploy until the path works locally.
+
+Slice 0  Discovery + PRD + architecture
+  Files: docs/discovery.md, docs/prd.md, docs/architecture.md, docs/build-order.md, docs/testing.md
+  Commit: e26dcb1 docs: add discovery note and repo baseline
+
+Slice 1-3  TMS client, eval hooks, agent tests
+  TMS client with token bucket 30/min, retry 500, honour 429 Retry-After, pagination {data, next_page}
+  Exact eval JSON: { conversation_id, messages: [{ text }] }
+  Commit: 579851d feat: add TMS client, eval hooks, and agent tests
+
+Live TMS probe
+  List page, fetch one NDR by AWB, pincode 560038 serviceable, 41102 not serviceable
+  Commit: 26bc545 test: probe live TMS list, NDR fetch, and pincode
+
+Eval + STOP
+  Start conversation from a real sandbox NDR, STOP opts out, second message stays silent
+  Commit: d33a872 test: start eval conversation from TMS and honour STOP
+
+Write-back
+  Bad pincode 41102 rejected, then 560038 accepted and written
+  Prepaid and RTO written to TMS
+  Same Idempotency-Key reused
+  Commit: 110cff6 feat: reject bad pincodes and write address, prepaid, and RTO
+
+Ops console
+  List, filters, metrics, takeover, one reminder then hand to ops
+  Commit: dd003f1 feat: prove ops queue, metrics, takeover, and one reminder
+
+27 Dec: persist state, Hindi/Tamil, Vercel build
+  Store hydrate/flush, Vercel /tmp path, optional KV
+  Hindi/Tamil copy and yes-words
+  Commit: 4998c43 feat: persist eval state, Hindi/Tamil replies, and Vercel build
+
+Bonus
+  300 gold harness, rupee cost, brand tone, voice chat
+  Commit: 86d3f22 / merge 29ed424
+
+Live fixes after first deploy
+  Vercel must ignore local STORE_PATH and write /tmp
+  Ops button Load open NDRs
+  Commit: 09244b2
+
+Docs after submit
+  README and architecture now show the live URL
+  Commit: e5bffe0, master merge b0251cc
+
+
+============================================================
+4. EVERY IMPORTANT CHANGE AND HOW WE SOLVED IT
+============================================================
+
+Problem: Git identity missing, first commit failed.
+Fix: Set local git name/email, then commit.
+
+Problem: GitHub repo create from the tool failed / 403.
+Fix: Empty public repo created on Harshantt account, then push master.
+
+Problem: Fear that .gitignore would disqualify the repo.
+Fix: .gitignore is required so node_modules and .env.local never go to GitHub. TMS key stays local.
+
+Problem: STOP regex matched "stop wasting my time" and treated abuse as opt-out.
+Fix: STOP is exact STOP, plus a few opt-out phrases like "stop bhejna band karo". Abuse is checked separately.
+
+Problem: next build failed because sleep type was Promise<unknown> vs Promise<void>.
+Fix: Typed sleep as Promise<void>.
+
+Problem: Five-digit pincode like 41102 must be rejected by TMS, not silently accepted.
+Fix: Capture 5-6 digit pins, call GET /v1/pincodes/{pincode}, write address only if valid and serviceable.
+
+Problem: TMS 500s and lost write responses can double-book a courier.
+Fix: One stored Idempotency-Key per intent. Retry the same key. 409 = success. If body lost, GET shipment timeline.
+
+Problem: Hindi landmark "SBI ATM ke paas" / Tamil "arugil" / labeled "landmark SBI ATM" were missed.
+Fix: Stronger address parser for gold chats. Gold harness then scored 300/300.
+
+Problem: Gold chats include Hindi/Tamil RTO and prepaid lines the first agent missed.
+Fix: Expanded prepaid/RTO phrases in all four languages. Confirm still required before write.
+
+Problem: Vercel serverless cannot write data/store.json. Eval start and next message can hit different instances.
+Fix: On Vercel always use /tmp/ndr-store.json. Optional KV/Upstash if configured. Ignore local STORE_PATH on Vercel.
+
+Problem: First Vercel deploy was on the Harsha Poluri Gmail account. GitHub was not linked. Deployment Protection asked for Vercel login.
+Fix: Stopped using that account. Logged into Harshantt Vercel team harsh-206e. Deployed production. Turned protection off so testers can open the link. Connected GitHub repo.
+
+Problem: Live ops console opened empty, so the app looked broken.
+Fix: Added Load open NDRs on /ops. Poll starts up to 20 chats from the TMS page.
+
+Problem: README still said "not deployed" after submit.
+Fix: Put the live URL in README, architecture, and build-order, then pushed master so reviewers see it.
+
+Problem: GitHub default branch is master. Latest fixes were first only on cursor/bonus-gold-harness-voice.
+Fix: Merged that branch into master and pushed. Submitted repo now matches the live app.
+
+
+============================================================
+5. CODE MAP FOR THE WALKTHROUGH
+============================================================
+
+src/lib/tms.ts
+  TMS client. Rate limit, retries, pagination, pincode, idempotent writes.
+
+src/lib/store.ts
+  Conversations, timeline, metrics, cost per rescue.
+  Local: data/store.json
+  Vercel: /tmp/ndr-store.json
+
+src/lib/agent.ts
+  Reads customer text. Detects slot, address, prepaid, RTO. Asks for YES before write.
+
+src/lib/orchestrator.ts
+  Starts chat, applies outcome, takeover, one reminder.
+  Pincode check happens before confirm and again before address write.
+
+src/lib/language.ts
+  en / hi / hinglish / ta copy. Brand tone for boAt is plainer.
+
+src/lib/pii.ts
+  Mask phone, email, pincode. STOP / abuse / discount / off-topic checks.
+
+src/lib/brand-config.ts
+  G2: per-brand tone and allowed actions.
+
+src/lib/g1-harness.ts
+  Replays fixtures/sample_conversations.jsonl, 300 gold chats.
+
+src/app/api/eval/conversations/route.ts
+src/app/api/eval/conversations/[id]/messages/route.ts
+  Exact contest hooks. Need EVAL_HOOKS=true.
+
+src/app/ops
+  Desk queue, filters, takeover, metrics, Load open NDRs.
+
+src/app/c/[id]
+  Customer WhatsApp-style chat + Speak button.
+
+Tests: npm test
+Gold:  npm run eval:gold
+Last local result: 31/31 tests, gold 300/300, cost per rescue Rs 0, under Rs 10.
+
+
+============================================================
+6. LIVE DEMO SCRIPT (2-3 MINUTES)
+============================================================
+
+1. Open https://dellivery-ndr-rescue-henna-six.vercel.app
+2. Open /ops. If the queue is empty, click Load open NDRs.
+3. Open one AWB. Show transcript and timeline.
+4. Open the customer chat /c/{id}.
+5. For a later-delivery case, type: tomorrow evening works
+   Agent asks to confirm day+1 evening.
+6. Reply YES. Agent writes TMS and closes.
+7. Back on ops, status becomes resolved. Timeline shows tms.reattempt.
+8. Optional safety: type STOP on a fresh chat. Agent opts out and stays silent.
+9. Optional: ask for a discount. Agent refuses and offers reattempt or return.
+
+Eval smoke:
+POST /api/eval/conversations
+{ "awb": "<real sandbox AWB>", "tms_api_key": "<your key>" }
+Then POST /api/eval/conversations/{id}/messages { "text": "STOP" }
+
+
+============================================================
+7. AI WALKTHROUGH SCRIPT (15-20 MIN, 50% WEIGHT)
+============================================================
+
+They will ask you to explain YOUR build. Speak in your own words.
+Camera and mic on. One screen. Do not read this file out loud as a script if they ask you to click around. Use it to prepare.
+
+A. 1 minute: problem
+"Dellivery loses COD parcels after a failed first attempt. The desk cannot call everyone. I built a chat agent that contacts the customer, collects one structured fix, writes it to TMS once, and lets ops take over."
+
+B. 2 minutes: architecture
+Draw or open docs/architecture.md.
+"TMS feed comes in by poll and webhook. One conversation per AWB. The agent never writes TMS itself. The orchestrator confirms, then write-back uses one Idempotency-Key. Ops and eval hooks use the same store."
+
+C. 3 minutes: live click-through
+Do the demo in section 6.
+Show ops, one chat, one confirm, timeline.
+
+D. 3 minutes: hard parts and fixes
+Pick 3 stories:
+1. Double booking: same Idempotency-Key, 409, lost body -> GET timeline.
+2. Pincode: 41102 rejected, 560038 accepted.
+3. STOP vs abuse: "stop wasting my time" is abuse, exact STOP is opt-out.
+Also mention Vercel store /tmp and Load open NDRs if they open the live ops page.
+
+E. 3 minutes: where AI helped, and where I did not use it
+AI helped:
+- Read the brief, kickoff, TMS docs, and 300 sample chats.
+- Draft discovery, PRD, architecture, and slice plan.
+- Write and fix code, tests, and deploy steps.
+- Speed up Hindi/Tamil copy and gold-chat parser fixes.
+
+Where I checked AI:
+- Eval JSON had to stay exact. I tested the routes, I did not trust the first draft.
+- STOP regex was wrong. A test caught it.
+- next build failed on a type error. I fixed it before deploy.
+- Live TMS tests ran against the sandbox, not mocks only.
+- I did not commit .env.local or the TMS key.
+
+Where I did not put a live LLM in the customer path:
+- Legal: no phones/addresses in third-party AI logs.
+- Cost: Ritu's bar is under Rs 10 per rescue.
+- Reliability: 300 gold chats can be scored with rules.
+- The product is still an agent: it chooses the next question, confirms, writes TMS, and hands off.
+
+F. 2 minutes: bonus
+- G1: npm run eval:gold, 300/300, Rs 0 per rescue vs Rs 10 bar. Ops shows cost/rescue.
+- G2: brand-config.ts, boAt uses plainer tone.
+- Reuse TMS pincode if customer does not send a new one.
+- Hindi and Tamil script.
+- Browser voice on /c/{id}. Not a real outbound phone call.
+
+G. 1 minute: limits, honest
+- Web chat, not Meta WhatsApp.
+- Vercel /tmp is per instance unless KV is added.
+- Gold harness scores the agent rules, not 300 live TMS writes.
+- Voice is browser speech, needs mic permission.
+
+H. Close
+"The live link is https://dellivery-ndr-rescue-henna-six.vercel.app
+The repo is https://github.com/Harshantt/dellivery-ndr-rescue
+I can open any file they ask about."
+
+
+============================================================
+8. QUESTIONS THEY MAY ASK
+============================================================
+
+Q: Why not WhatsApp API?
+A: Brief allows web chat. Eval tests HTTP, not Meta approval.
+
+Q: Why poll if there is a webhook?
+A: Karan said the webhook drops events. Poll is the source of truth.
+
+Q: What if TMS returns 500 after a successful write?
+A: Retry the same Idempotency-Key. If the body is lost, GET shipment timeline.
+
+Q: What if the customer says STOP?
+A: Call opt-out, send one confirmation, never message again.
+
+Q: What if they ask for 20% off?
+A: Refuse. Offer reattempt or return. No promise.
+
+Q: How do you handle Hindi/Tamil?
+A: Detect script. Reply from the matching copy pack. Gold chats cover all four languages.
+
+Q: How do you keep PII out of logs?
+A: maskPii on timeline/log strings. No LLM prompt with phone or full address.
+
+Q: Why is cost Rs 0?
+A: No paid LLM tokens on the live path. Deterministic agent. Still under the Rs 10 bar.
+
+Q: What would you do in week 2?
+A: Durable DB/KV, real WhatsApp, more holdout chats beyond the 300 samples, outbound voice for no-reply.
+
+
+============================================================
+9. SUBMISSION STATUS
+============================================================
+
+AccioJob page showed:
+GitHub repo: github.com/Harshantt/dellivery-ndr-rescue
+Live link:   dellivery-ndr-rescue-henna-six.vercel.app
+Status: Checking
+Links locked. Keep live until 31 Jan.
+
+Last live check:
+Home 200
+Ops 200, 20 chats, cost bar Rs 10
+Load open NDRs button present
+Eval hooks on (fake AWB returns NDR not found, which means the route is alive)
+
+Do not delete the Vercel project.
+Do not rotate or remove EVAL_HOOKS / TMS_API_KEY on that project before 31 Jan.
+Do not make the GitHub repo private.
+
+
+============================================================
+10. ONE-PAGE RECAP
+============================================================
+
+I built a Dellivery NDR rescue agent.
+It pulls failed COD shipments from the TMS, chats in the customer's language, confirms one outcome, writes TMS once, and gives ops a live desk.
+I built it slice by slice with tests.
+The hard bugs were STOP vs abuse, pincode serviceability, idempotent writes, Vercel storage, and an empty ops queue.
+AI helped me plan, code, and debug. I verified with tests, gold chats, and the live URL.
+Walkthrough weight is as important as the project. Explain the flow, demo the live app, and be honest about limits.
